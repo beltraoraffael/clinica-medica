@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Médica - Atendimento</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS da Clínica -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg navbar-clinica">
+    <div class="container">
+        <a class="navbar-brand" href="/medico/dashboard">
+            <i class="fas fa-heartbeat"></i> Clínica Médica
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/medico/dashboard">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+            <a class="nav-link" href="/medico/logout">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== CONTEÚDO ===== -->
+<div class="container mt-4">
+
+    <!-- Alertas -->
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <!-- ===== DADOS DA CONSULTA ===== -->
+    <div class="card card-clinica mb-4">
+        <div class="card-header">
+            <h5><i class="fas fa-calendar-check"></i> Dados da Consulta</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong><i class="fas fa-hashtag"></i> Código:</strong> <span th:text="${consulta.codigo}"></span></p>
+                    <p><strong><i class="fas fa-user-injured"></i> Paciente:</strong> <span th:text="${consulta.paciente.nome}"></span></p>
+                    <p><strong><i class="fas fa-id-card"></i> CPF:</strong> <span th:text="${consulta.paciente.cpf}"></span></p>
+                    <p><strong><i class="fas fa-phone"></i> Contato:</strong> <span th:text="${consulta.paciente.contato}"></span></p>
+                    <p><strong><i class="fas fa-hospital"></i> Plano Saúde:</strong> <span th:text="${consulta.paciente.planoSaude}"></span></p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong><i class="fas fa-user-md"></i> Médico:</strong> <span th:text="${consulta.medico.nome}"></span></p>
+                    <p><strong><i class="fas fa-id-badge"></i> CRM:</strong> <span th:text="${consulta.medico.crm}"></span></p>
+                    <p><strong><i class="fas fa-stethoscope"></i> Especialidade:</strong> <span th:text="${consulta.medico.especialidade}"></span></p>
+                    <p><strong><i class="fas fa-calendar-day"></i> Data/Hora:</strong> <span th:text="${consulta.dataHora}"></span></p>
+                    <p><strong><i class="fas fa-calendar-week"></i> Data/Hora Volta:</strong> <span th:text="${consulta.dataHoraVolta} ?: 'Não agendado'"></span></p>
+                    <p><strong><i class="fas fa-comment"></i> Observação:</strong> <span th:text="${consulta.observacao} ?: 'Nenhuma'"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PRONTUÁRIO EXISTENTE ===== -->
+    <div th:if="${prontuarioExistente != null}" class="card card-clinica mb-4">
+        <div class="card-header" style="border-bottom: 3px solid var(--success);">
+            <h5 style="color: var(--success);"><i class="fas fa-check-circle"></i> Prontuário já registrado</h5>
+        </div>
+        <div class="card-body">
+            <p><strong><i class="fas fa-notes-medical"></i> Descrição:</strong> <span th:text="${prontuarioExistente.descricao}"></span></p>
+            <p><strong><i class="fas fa-comment"></i> Observação:</strong> <span th:text="${prontuarioExistente.observacao} ?: 'Nenhuma'"></span></p>
+            <a href="/medico/dashboard" class="btn btn-clinica">
+                <i class="fas fa-tachometer-alt"></i> Voltar ao Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== FORMULÁRIO DE PRONTUÁRIO ===== -->
+    <div th:if="${prontuarioExistente == null}" class="card card-clinica">
+        <div class="card-header">
+            <h5><i class="fas fa-file-medical"></i> Registrar Prontuário</h5>
+        </div>
+        <div class="card-body form-clinica">
+            <form th:action="@{/medico/prontuario/salvar}" method="post">
+                <!-- CORRIGIDO: name alterado para mapear direto no atributo do ModelAttribute -->
+                <input type="hidden" name="consultaCodigo" th:value="${consulta.codigo}"/>
+
+                <!-- Descrição -->
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">
+                        <i class="fas fa-notes-medical"></i> Descrição do Atendimento
+                    </label>
+                    <!-- CORRIGIDO: name de 'prontuario.descricao' para 'descricao' -->
+                    <textarea class="form-control" id="descricao" name="descricao" rows="3" placeholder="Descreva o atendimento realizado..." required></textarea>
+                </div>
+
+                <!-- Observações -->
+                <div class="mb-3">
+                    <label for="observacao" class="form-label">
+                        <i class="fas fa-comment"></i> Observações
+                    </label>
+                    <!-- CORRIGIDO: name de 'prontuario.observacao' para 'observacao' -->
+                    <textarea class="form-control" id="observacao" name="observacao" rows="2" placeholder="Observações adicionais..."></textarea>
+                </div>
+
+                <!-- Checkbox Receituário -->
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="temReceituario" name="temReceituario" value="true" onchange="toggleReceituario()">
+                        <label class="form-check-label" for="temReceituario">
+                            <i class="fas fa-prescription-bottle-alt"></i> Adicionar Receituário
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ===== ÁREA DO RECEITUÁRIO ===== -->
+                <div id="receituarioArea" style="display: none;">
+
+                    <h5 class="mt-3"><i class="fas fa-prescription-bottle-alt" style="color: var(--primary);"></i> Receituário</h5>
+                    <hr>
+
+                    <div class="mb-3">
+                        <label for="observacaoReceituario" class="form-label">
+                            <i class="fas fa-comment"></i> Observação do Receituário
+                        </label>
+                        <!-- CORRIGIDO: Vinculado de forma limpa como parâmetro opcional se você tratar no controller -->
+                        <input type="text" class="form-control" id="observacaoReceituario" name="observacaoReceituario" placeholder="Observações sobre o receituário">
+                    </div>
+
+                    <!-- Itens do Receituário -->
+                    <div id="itensReceituario">
+                        <div class="row mb-2 item-receituario align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label"><i class="fas fa-pills"></i> Medicamento</label>
+                                <select class="form-select" name="medicamentoCodigos">
+                                    <option value="">Selecione</option>
+                                    <option th:each="m : ${medicamentos}" th:value="${m.codigo}" th:text="${m.nome}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><i class="fas fa-weight-scale"></i> Dosagem</label>
+                                <input type="number" class="form-control" name="dosagens" placeholder="mg">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><i class="fas fa-clock"></i> Intervalo</label>
+                                <input type="number" class="form-control" name="intervalos" placeholder="horas">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="fas fa-comment"></i> Observação</label>
+                                <input type="text" class="form-control" name="observacoesItens" placeholder="Ex: Tomar após refeição">
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-clinica-danger w-100" onclick="removerItem(this)" title="Remover item">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-clinica-outline btn-sm" onclick="adicionarItem()">
+                        <i class="fas fa-plus"></i> Adicionar Medicamento
+                    </button>
+                </div>
+
+                <!-- Botões -->
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-clinica">
+                        <i class="fas fa-save"></i> Salvar Prontuário
+                    </button>
+                    <a href="/medico/dashboard" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+    function toggleReceituario() {
+        var checkbox = document.getElementById('temReceituario');
+        var area = document.getElementById('receituarioArea');
+        area.style.display = checkbox.checked ? 'block' : 'none';
+    }
+
+    function adicionarItem() {
+        const container = document.getElementById('itensReceituario');
+        const template = container.querySelector('.item-receituario').cloneNode(true);
+
+        template.querySelectorAll('input, select').forEach(el => {
+            if (el.tagName === 'SELECT') {
+                el.selectedIndex = 0;
+            } else {
+                el.value = '';
+            }
+        });
+
+        container.appendChild(template);
+    }
+
+    function removerItem(btn) {
+        const container = document.getElementById('itensReceituario');
+        if (container.children.length > 1) {
+            btn.closest('.item-receituario').remove();
+        } else {
+            alert('Deve haver pelo menos um item no receituário.');
+        }
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

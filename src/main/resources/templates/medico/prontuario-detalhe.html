@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Médica - Prontuário</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS da Clínica -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg navbar-clinica">
+    <div class="container">
+        <a class="navbar-brand" href="/medico/dashboard">
+            <i class="fas fa-heartbeat"></i> Clínica Médica
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/medico/consultas-realizadas">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+            <a class="nav-link" href="/medico/logout">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== CONTEÚDO ===== -->
+<div class="container mt-4">
+
+    <!-- Card Principal -->
+    <div class="card card-clinica">
+        <div class="card-header">
+            <h5>
+                <i class="fas fa-file-medical-alt"></i> 
+                Prontuário - Consulta #<span th:text="${consulta.codigo}"></span>
+            </h5>
+        </div>
+        <div class="card-body">
+
+            <!-- ===== DADOS DO PACIENTE ===== -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6><i class="fas fa-user-injured" style="color: var(--primary);"></i> Dados do Paciente</h6>
+                    <hr>
+                    <p><strong>Nome:</strong> <span th:text="${consulta.paciente.nome}"></span></p>
+                    <p><strong>CPF:</strong> <span th:text="${consulta.paciente.cpf}"></span></p>
+                    <p><strong>Contato:</strong> <span th:text="${consulta.paciente.contato}"></span></p>
+                    <p><strong>Plano Saúde:</strong> <span th:text="${consulta.paciente.planoSaude}"></span></p>
+                </div>
+                <div class="col-md-6">
+                    <h6><i class="fas fa-calendar-check" style="color: var(--primary);"></i> Dados da Consulta</h6>
+                    <hr>
+                    <p><strong>Data/Hora:</strong> <span th:text="${consulta.dataHora}"></span></p>
+                    <p><strong>Médico:</strong> <span th:text="${consulta.medico.nome}"></span></p>
+                    <p><strong>Especialidade:</strong> <span th:text="${consulta.medico.especialidade}"></span></p>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- ===== PRONTUÁRIO ===== -->
+            <div th:if="${prontuario != null}">
+
+                <!-- Descrição -->
+                <div class="mb-3">
+                    <h6><i class="fas fa-notes-medical" style="color: var(--primary);"></i> Descrição do Atendimento</h6>
+                    <div class="p-3" style="background: var(--bg-light); border-radius: 8px;">
+                        <p th:text="${prontuario.descricao}" style="margin: 0;"></p>
+                    </div>
+                </div>
+
+                <!-- Observações -->
+                <div class="mb-3">
+                    <h6><i class="fas fa-comment" style="color: var(--primary);"></i> Observações</h6>
+                    <div class="p-3" style="background: var(--bg-light); border-radius: 8px;">
+                        <p th:text="${prontuario.observacao} ?: 'Nenhuma observação'" style="margin: 0;"></p>
+                    </div>
+                </div>
+
+                <!-- ===== RECEITUÁRIO ===== -->
+                <div th:if="${prontuario.receituario != null}">
+                    <hr>
+
+                    <h5><i class="fas fa-prescription-bottle-alt" style="color: var(--success);"></i> Receituário</h5>
+
+                    <p><strong>Observação:</strong> <span th:text="${prontuario.receituario.observacao} ?: 'Nenhuma'"></span></p>
+
+                    <div class="table-responsive">
+                        <table class="table table-clinica">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-pills"></i> Medicamento</th>
+                                    <th><i class="fas fa-weight-scale"></i> Dosagem</th>
+                                    <th><i class="fas fa-clock"></i> Intervalo</th>
+                                    <th><i class="fas fa-comment"></i> Observação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${prontuario.receituario.itens}">
+                                    <td><strong th:text="${item.medicamento.nome}"></strong></td>
+                                    <td><span class="badge bg-info" th:text="${item.dosagem} + ' mg'"></span></td>
+                                    <td><span class="badge bg-secondary" th:text="${item.intervaloEntreDoses} + 'h'"></span></td>
+                                    <td th:text="${item.observacao} ?: 'Nenhuma'"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===== PRONTUÁRIO NÃO ENCONTRADO ===== -->
+            <div th:if="${prontuario == null}" class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> 
+                Prontuário não encontrado para esta consulta.
+            </div>
+
+            <!-- ===== BOTÃO VOLTAR ===== -->
+            <div class="mt-3">
+                <a href="/medico/consultas-realizadas" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

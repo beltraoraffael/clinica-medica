@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Médica - Medicamento</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS da Clínica -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg navbar-clinica">
+    <div class="container">
+        <a class="navbar-brand" href="/atendente">
+            <i class="fas fa-heartbeat"></i> Clínica Médica
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/medico/login">
+                <i class="fas fa-stethoscope"></i> Área Médica
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== FORMULÁRIO ===== -->
+<div class="container mt-4">
+    <div class="card card-clinica">
+        <div class="card-header">
+            <h4>
+                <i class="fas fa-pills"></i>
+                <span th:text="${medicamento.codigo} ? 'Editar Medicamento' : 'Novo Medicamento'"></span>
+            </h4>
+        </div>
+        <div class="card-body form-clinica">
+            <form th:action="@{/atendente/medicamento/salvar}" method="post" th:object="${medicamento}">
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-capsules"></i> Nome
+                    </label>
+                    <input type="text" class="form-control" th:field="*{nome}" placeholder="Ex: Dipirona, Paracetamol" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-align-left"></i> Descrição
+                    </label>
+                    <textarea class="form-control" th:field="*{descricao}" rows="3" placeholder="Descrição do medicamento"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-weight-scale"></i> Dosagem Padrão
+                    </label>
+                    <input type="text" class="form-control" th:field="*{dosagemPadrao}" placeholder="Ex: 500mg, 10mg/ml">
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-clinica">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <a href="/atendente" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
